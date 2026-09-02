@@ -1,0 +1,60 @@
+import { defineConfig } from 'oxlint';
+import { IGNORE_PATTERNS } from './shared.ts';
+import type { OxlintConfig } from 'oxlint';
+
+type BoringnodeOxlintOptions = OxlintConfig & {
+	react?: boolean;
+	vue?: boolean;
+};
+
+export function boringnodePreset(options: BoringnodeOxlintOptions = {}): OxlintConfig {
+	const { react, vue, ...config } = options;
+
+	return defineConfig({
+		...config,
+		ignorePatterns: config.ignorePatterns ?? IGNORE_PATTERNS,
+		jsPlugins: [
+			{
+				name: 'boringnode',
+				specifier: '@boringnode/tooling/oxlint/plugin',
+			},
+			{
+				name: 'anti-slop',
+				specifier: '@boringnode/tooling/oxlint/anti-slop',
+			},
+			...(config.jsPlugins ?? []),
+		],
+		plugins: [
+			'typescript',
+			...(react ? (['react', 'jsx-a11y', 'react-perf'] as const) : []),
+			...(vue ? (['vue'] as const) : []),
+			...(config.plugins ?? []),
+		],
+		rules: {
+			'anti-slop/no-chained-type-assertions': 'error',
+			'anti-slop/no-conditional-empty-object-spread': 'error',
+			'anti-slop/no-known-value-widening': 'error',
+			'anti-slop/no-module-mocking': 'error',
+			'anti-slop/no-object-parameters': 'error',
+			'anti-slop/no-reflect-apply': 'error',
+			'anti-slop/no-reflect-get': 'error',
+			'anti-slop/no-runtime-typeof': 'error',
+			'anti-slop/no-shape-in-symbol-names': 'error',
+			'anti-slop/no-unknown-parameters': 'error',
+			'anti-slop/no-unknown-returns': 'error',
+			'anti-slop/no-unknown-type-aliases': 'error',
+			'anti-slop/no-unsafe-dictionary-type': 'error',
+			'anti-slop/no-widen-then-assert': 'error',
+			'anti-slop/require-safety-comment-for-type-assertion': 'error',
+			'boringnode/blank-line-after-imports': 'error',
+			'boringnode/blank-line-before-if': 'error',
+			'boringnode/no-typescript-private': 'error',
+			'complexity': 'error',
+			'curly': ['error', 'all'],
+			'typescript/consistent-type-definitions': ['error', 'interface'],
+			...(react ? { 'react/react-in-jsx-scope': 'off' as const } : {}),
+			...(vue ? { 'typescript/no-namespace': 'off' as const } : {}),
+			...config.rules,
+		},
+	});
+}

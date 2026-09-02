@@ -1,0 +1,104 @@
+{
+	"name": "@boringnode/tooling",
+	"version": "0.1.0",
+	"description": "Shared OXLint and OXFmt configurations",
+	"keywords": [
+		"oxc",
+		"oxfmt",
+		"oxlint"
+	],
+	"license": "MIT",
+	"author": "Romain Lanz <romain.lanz@pm.me>",
+	"repository": {
+		"type": "git",
+		"url": "https://github.com/boringnode/tooling.git"
+	},
+	"homepage": "https://github.com/boringnode/tooling#readme",
+	"bugs": {
+		"url": "https://github.com/boringnode/tooling/issues"
+	},
+	"type": "module",
+	"files": [
+		"build",
+		"THIRD_PARTY_LICENSES.md"
+	],
+	"exports": {
+		"./oxfmt": {
+			"types": "./build/oxfmt.d.ts",
+			"import": "./build/oxfmt.js"
+		},
+		"./oxlint": {
+			"types": "./build/oxlint.d.ts",
+			"import": "./build/oxlint.js"
+		},
+		"./oxlint/plugin": {
+			"types": "./build/oxlint_plugin.d.ts",
+			"import": "./build/oxlint_plugin.js"
+		},
+		"./oxlint/anti-slop": {
+			"types": "./build/anti_slop.d.ts",
+			"import": "./build/anti_slop.js"
+		}
+	},
+	"scripts": {
+		"build": "yarn clean && tsup-node",
+		"clean": "del-cli build",
+		"format": "oxfmt --check .",
+		"format:fix": "oxfmt --write .",
+		"lint": "oxlint",
+		"lint:fix": "oxlint --fix",
+		"prepublishOnly": "yarn build",
+		"release": "yarn dlx release-it",
+		"test": "node --test tests/*.test.ts",
+		"typecheck": "tsc --noEmit"
+	},
+	"devDependencies": {
+		"@adonisjs/tsconfig": "^2.0.0",
+		"@types/node": "^25.0.0",
+		"del-cli": "^7.0.0",
+		"oxfmt": "^0.66.0",
+		"oxlint": "1.78.0",
+		"release-it": "^20.2.1",
+		"tsup": "^8.5.1",
+		"typescript": "^5.9.3"
+	},
+	"dependencies": {
+		"@oxlint/plugins": "1.78.0"
+	},
+	"peerDependencies": {
+		"oxfmt": ">=0.66.0",
+		"oxlint": "1.78.0"
+	},
+	"peerDependenciesMeta": {
+		"oxfmt": {
+			"optional": true
+		},
+		"oxlint": {
+			"optional": true
+		}
+	},
+	"publishConfig": {
+		"access": "public",
+		"tag": "latest",
+		"provenance": true
+	},
+	"release-it": {
+		"git": {
+			"commitMessage": "chore(release): ${version}",
+			"tagAnnotation": "v${version}",
+			"tagName": "v${version}"
+		},
+		"github": {
+			"release": true,
+			"releaseName": "v${version}"
+		},
+		"npm": {
+			"publish": true,
+			"skipChecks": true
+		}
+	},
+	"packageManager": "yarn@4.17.1",
+	"engines": {
+		"node": ">=22.18.0"
+	}
+}
