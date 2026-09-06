@@ -34,7 +34,7 @@ test('enables framework-specific OXLint presets on demand', () => {
 	assert.equal(config.rules?.['no-else-return'], 'error');
 	assert.equal(config.rules?.['no-nested-ternary'], 'error');
 	assert.equal(config.rules?.['prefer-const'], 'error');
-	assert.equal(config.rules?.['typescript/consistent-type-imports'], 'error');
+	assert.equal(config.rules?.['typescript/consistent-type-imports'], undefined);
 	assert.equal(config.rules?.['typescript/no-explicit-any'], 'error');
 	assert.equal(config.rules?.['typescript/no-non-null-assertion'], 'error');
 });

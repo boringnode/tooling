@@ -57,7 +57,6 @@ export function boringnodePreset(options: BoringnodeOxlintOptions = {}): OxlintC
 			'no-nested-ternary': 'error',
 			'prefer-const': 'error',
 			'typescript/consistent-type-definitions': ['error', 'interface'],
-			'typescript/consistent-type-imports': 'error',
 			'typescript/no-explicit-any': 'error',
 			'typescript/no-non-null-assertion': 'error',
 			...(react ? { 'react/react-in-jsx-scope': 'off' as const } : {}),

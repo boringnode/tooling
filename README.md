@@ -33,7 +33,6 @@ The preset enables these general rules by default:
 - `no-nested-ternary`
 - `prefer-const`
 - `typescript/consistent-type-definitions`
-- `typescript/consistent-type-imports`
 - `typescript/no-explicit-any`
 - `typescript/no-non-null-assertion`
 
