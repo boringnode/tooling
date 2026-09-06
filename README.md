@@ -27,7 +27,15 @@ The preset enables these general rules by default:
 
 - `complexity`
 - `curly`
+- `eqeqeq`
+- `max-depth`
+- `no-else-return`
+- `no-nested-ternary`
+- `prefer-const`
 - `typescript/consistent-type-definitions`
+- `typescript/consistent-type-imports`
+- `typescript/no-explicit-any`
+- `typescript/no-non-null-assertion`
 
 It also enables the BoringNode-specific rules:
 

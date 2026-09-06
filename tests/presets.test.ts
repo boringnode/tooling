@@ -29,6 +29,14 @@ test('enables framework-specific OXLint presets on demand', () => {
 	assert.equal(config.rules?.['react/react-in-jsx-scope'], 'off');
 	assert.equal(config.rules?.['typescript/no-namespace'], 'off');
 	assert.equal(config.rules?.['boringnode/no-typescript-private'], 'error');
+	assert.deepEqual(config.rules?.eqeqeq, ['error', 'always']);
+	assert.deepEqual(config.rules?.['max-depth'], ['error', 3]);
+	assert.equal(config.rules?.['no-else-return'], 'error');
+	assert.equal(config.rules?.['no-nested-ternary'], 'error');
+	assert.equal(config.rules?.['prefer-const'], 'error');
+	assert.equal(config.rules?.['typescript/consistent-type-imports'], 'error');
+	assert.equal(config.rules?.['typescript/no-explicit-any'], 'error');
+	assert.equal(config.rules?.['typescript/no-non-null-assertion'], 'error');
 });
 
 test('exports the anti-slop OXLint rules', () => {
