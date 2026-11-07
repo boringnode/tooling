@@ -54,20 +54,20 @@
 	},
 	"devDependencies": {
 		"@adonisjs/tsconfig": "^2.0.0",
-		"@types/node": "^25.0.0",
-		"del-cli": "^7.0.0",
-		"oxfmt": "^0.66.0",
-		"oxlint": "1.78.0",
-		"release-it": "^20.2.1",
-		"tsup": "^8.5.1",
-		"typescript": "^5.9.3"
+		"@types/node": "^26.0.0",
+		"del-cli": "^8.0.1",
+		"oxfmt": "^0.77.0",
+		"oxlint": "^1.92.0",
+		"release-it": "^21.1.2",
+		"tsup": "^9.0.0",
+		"typescript": "^6.0.3"
 	},
 	"dependencies": {
-		"@oxlint/plugins": "1.78.0"
+		"@oxlint/plugins": "^1.92.0"
 	},
 	"peerDependencies": {
 		"oxfmt": ">=0.66.0",
-		"oxlint": "1.78.0"
+		"oxlint": "^1.78.0"
 	},
 	"peerDependenciesMeta": {
 		"oxfmt": {
