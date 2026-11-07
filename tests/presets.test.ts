@@ -20,7 +20,7 @@ test('enables framework-specific OXLint presets on demand', () => {
 		rules: { complexity: 'off' },
 	});
 
-	assert.deepEqual(config.plugins, ['typescript', 'react', 'jsx-a11y', 'react-perf', 'vue']);
+	assert.deepEqual(config.plugins, ['typescript', 'oxc', 'react', 'jsx-a11y', 'react-perf', 'vue']);
 	assert.deepEqual(config.jsPlugins, [
 		{ name: 'boringnode', specifier: '@boringnode/tooling/oxlint/plugin' },
 		{ name: 'anti-slop', specifier: '@boringnode/tooling/oxlint/anti-slop' },
@@ -33,6 +33,7 @@ test('enables framework-specific OXLint presets on demand', () => {
 	assert.deepEqual(config.rules?.['max-depth'], ['error', 3]);
 	assert.equal(config.rules?.['no-else-return'], 'error');
 	assert.equal(config.rules?.['no-nested-ternary'], 'error');
+	assert.equal(config.rules?.['oxc/no-accumulating-spread'], 'error');
 	assert.equal(config.rules?.['prefer-const'], 'error');
 	assert.equal(config.rules?.['typescript/consistent-type-imports'], undefined);
 	assert.equal(config.rules?.['typescript/no-explicit-any'], 'error');
@@ -41,6 +42,8 @@ test('enables framework-specific OXLint presets on demand', () => {
 
 test('exports the anti-slop OXLint rules', () => {
 	assert.deepEqual(Object.keys(antiSlopPlugin.rules ?? {}), [
+		'no-array-filter-map',
+		'no-reduce-accumulator-copy',
 		'no-chained-type-assertions',
 		'no-conditional-empty-object-spread',
 		'no-known-value-widening',
@@ -55,6 +58,7 @@ test('exports the anti-slop OXLint rules', () => {
 		'no-unknown-returns',
 		'no-unknown-type-aliases',
 		'no-widen-then-assert',
+		'require-readable-spacing',
 		'require-safety-comment-for-type-assertion',
 	]);
 });
@@ -62,7 +66,12 @@ test('exports the anti-slop OXLint rules', () => {
 test('exports the BoringNode-specific OXLint rules', () => {
 	assert.deepEqual(Object.keys(oxlintPlugin.rules ?? {}), [
 		'blank-line-after-imports',
-		'blank-line-before-if',
+		'max-logical-operands',
+		'max-params',
+		'no-await-in-call-arguments',
+		'no-await-in-call-targets',
+		'no-await-in-conditions',
+		'no-constructor-defaults',
 		'no-typescript-private',
 	]);
 });

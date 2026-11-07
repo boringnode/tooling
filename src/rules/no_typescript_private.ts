@@ -5,7 +5,8 @@ export const noTypescriptPrivateRule = defineRule({
 	meta: {
 		type: 'problem',
 		docs: {
-			description: 'Require native JavaScript private fields while allowing readonly constructor dependencies.',
+			description:
+				'Require native JavaScript private members, except constructors and readonly constructor parameter properties.',
 		},
 		messages: {
 			preferNative: 'Use a native JavaScript #private member instead of the TypeScript private modifier.',
@@ -19,7 +20,12 @@ export const noTypescriptPrivateRule = defineRule({
 		};
 
 		return {
-			MethodDefinition: reportPrivateMember,
+			// A private constructor lets a factory enforce construction invariants; JavaScript has no `#constructor`.
+			MethodDefinition(node) {
+				if (node.kind !== 'constructor') {
+					reportPrivateMember(node);
+				}
+			},
 			PropertyDefinition: reportPrivateMember,
 			TSParameterProperty(node) {
 				if (node.accessibility === 'private' && !node.readonly) {

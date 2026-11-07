@@ -31,6 +31,7 @@ The preset enables these general rules by default:
 - `max-depth`
 - `no-else-return`
 - `no-nested-ternary`
+- `oxc/no-accumulating-spread`, the native companion of `anti-slop/no-reduce-accumulator-copy`
 - `prefer-const`
 - `typescript/consistent-type-definitions`
 - `typescript/no-explicit-any`
@@ -39,13 +40,22 @@ The preset enables these general rules by default:
 It also enables the BoringNode-specific rules:
 
 - `boringnode/blank-line-after-imports`
-- `boringnode/blank-line-before-if`
-- `boringnode/no-typescript-private`
+- `boringnode/max-logical-operands` (warning): name an inline `&&`/`||` chain of more than three operands
+- `boringnode/max-params`: at most four parameters, except the constructor of an `@inject()` class
+- `boringnode/no-await-in-call-arguments`: store `await` results before passing them to a call
+- `boringnode/no-await-in-call-targets`: rejects `(await x).method()`
+- `boringnode/no-await-in-conditions`: store `await` results before testing them
+- `boringnode/no-constructor-defaults`: inject a dependency instead of building it in a constructor default
+- `boringnode/no-typescript-private`: use `#private` members; private constructors and readonly constructor
+  dependencies remain allowed
 
-Finally, it enables all 15 generic rules from
+Finally, it enables all 18 generic rules from
 [`dmmulroy/anti-slop`](https://github.com/dmmulroy/anti-slop). They reject low-evidence type assertions,
-unsafe dictionary and `unknown` types, module mocking, reflection, runtime `typeof` narrowing, and similar
-patterns. The vendored source tracks upstream commit `e8c4880471b23ab7f216fba7b27d173a6ef07d4c`.
+unsafe dictionary and `unknown` types, module mocking, reflection, runtime `typeof` narrowing, eager
+`filter().map()` passes, accumulator copies in reducers, and similar patterns. `require-readable-spacing`
+autofixes missing blank lines before control flow and `return`, after blocks, and around multiline
+declarations, while keeping comments attached to their statement. The vendored source tracks upstream commit
+`13909c9e07590f5a85d93c62712259fe14a883f7`; the optional Effect rules are not included.
 
 OXLint options and rules can be overridden in the same object:
 
