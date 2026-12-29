@@ -87,13 +87,33 @@ await test('applies BoringNode rule overrides and framework toggles', () => {
 	assert.deepEqual(config.rules?.['max-depth'], ['error', 3]);
 	assert.equal(config.rules?.['no-else-return'], 'error');
 	assert.equal(config.rules?.['no-nested-ternary'], 'error');
+
+	const hasManualInjectOverride = config.overrides?.some(
+		(override) => override.rules?.['boringnode/no-manual-inject-instantiation'] === 'error',
+	);
+
+	assert.equal(hasManualInjectOverride, false);
 });
 
-await test('enables AdonisJS adjustments when adonis is true', () => {
+await test('enables AdonisJS adjustments and JavaScript/TypeScript test overrides', () => {
 	const config = oxlintPreset({ adonis: true });
 
 	assert.equal(config.rules?.['typescript/consistent-type-imports'], 'off');
 	assert.equal(config.rules?.['import/consistent-type-specifier-style'], 'off');
+
+	const testOverride = config.overrides?.find(
+		(override) => override.rules?.['boringnode/no-vacuous-assertions'] === 'error',
+	);
+
+	assert.equal(testOverride?.rules?.['boringnode/no-group-absence'], 'error');
+	assert.equal(testOverride?.rules?.['boringnode/no-ioc-instanceof-only-test'], 'error');
+	assert.ok(testOverride?.files.some((glob) => glob.includes('{js,jsx,ts,tsx,mjs,mts,cjs,cts}')));
+
+	const bootedOverride = config.overrides?.find(
+		(override) => override.rules?.['boringnode/no-manual-inject-instantiation'] === 'error',
+	);
+
+	assert.ok(bootedOverride?.files.includes('**/tests/functional/**/*.{js,jsx,ts,tsx,mjs,mts,cts,cjs}'));
 });
 
 await test('exports all BoringNode OXLint rules', () => {
@@ -104,7 +124,11 @@ await test('exports all BoringNode OXLint rules', () => {
 		'no-await-in-call-targets',
 		'no-await-in-conditions',
 		'no-constructor-defaults',
+		'no-group-absence',
+		'no-ioc-instanceof-only-test',
+		'no-manual-inject-instantiation',
 		'no-typescript-private',
+		'no-vacuous-assertions',
 		'statement-padding',
 	]);
 });

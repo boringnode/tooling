@@ -11,6 +11,20 @@ type BoringnodeOxlintOptions = OxlintConfig & {
 
 const REACT_PLUGINS = new Set(['react', 'jsx-a11y']);
 
+const TEST_FILES = [
+	'**/*.{test,spec,scenario,integration,e2e}.{js,jsx,ts,tsx,mjs,mts,cjs,cts}',
+	'**/__tests__/**/*.{js,jsx,ts,tsx,mjs,mts,cjs,cts}',
+];
+
+const ADONIS_BOOTED_TEST_FILES = [
+	'**/tests/bootstrap.{js,ts,mjs,mts,cjs,cts}',
+	'**/tests/functional/**/*.{js,jsx,ts,tsx,mjs,mts,cts,cjs}',
+	'**/tests/browser/**/*.{js,jsx,ts,tsx,mjs,mts,cts,cjs}',
+	'**/tests/fixtures/**/*.{js,jsx,ts,tsx,mjs,mts,cts,cjs}',
+	'**/tests/integration/**/*.{js,jsx,ts,tsx,mjs,mts,cts,cjs}',
+	'**/tests/e2e/**/*.{js,jsx,ts,tsx,mjs,mts,cts,cjs}',
+];
+
 function isReactRule(ruleName: string): boolean {
 	return (
 		ruleName.startsWith('react/') ||
@@ -55,7 +69,20 @@ export function boringnodePreset(options: BoringnodeOxlintOptions = {}): OxlintC
 	const includeReact = Boolean(react);
 
 	const rules = buildBaseRules(includeReact);
-	const overrides: NonNullable<OxlintConfig['overrides']> = [...(cloudflare.overrides ?? [])];
+
+	const testRules: NonNullable<OxlintConfig['rules']> = {
+		'boringnode/no-group-absence': 'error',
+		'boringnode/no-vacuous-assertions': 'error',
+	};
+
+	const overrides: NonNullable<OxlintConfig['overrides']> = [
+		...(cloudflare.overrides ?? []),
+		{
+			files: TEST_FILES,
+			rules: testRules,
+		},
+	];
+
 	const plugins = (cloudflare.plugins ?? []).filter((plugin) => includeReact || !REACT_PLUGINS.has(plugin));
 
 	if (adonis) {
@@ -63,6 +90,13 @@ export function boringnodePreset(options: BoringnodeOxlintOptions = {}): OxlintC
 		// imports into `import type` strips the runtime reference needed by the IoC container.
 		rules['import/consistent-type-specifier-style'] = 'off';
 		rules['typescript/consistent-type-imports'] = 'off';
+		testRules['boringnode/no-ioc-instanceof-only-test'] = 'error';
+		overrides.push({
+			files: ADONIS_BOOTED_TEST_FILES,
+			rules: {
+				'boringnode/no-manual-inject-instantiation': 'error',
+			},
+		});
 	}
 
 	if (includeReact) {
