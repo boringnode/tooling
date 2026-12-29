@@ -29,16 +29,20 @@ export default boringnodePreset({
 
 - `adonis: true` disables `typescript/consistent-type-imports` and `import/consistent-type-specifier-style`
   (to preserve runtime references needed by `emitDecoratorMetadata` and `@inject()`), and enables the
-  AdonisJS IoC test rules (`boringnode/no-ioc-instanceof-only-test` and
-  `boringnode/no-manual-inject-instantiation`).
-- `react: true` enables the `react`, `jsx-a11y`, and `react-perf` plugins and disables
-  `react/react-in-jsx-scope` and `react/no-unescaped-entities`.
-- `vue: true` adds the `vue` plugin and disables `typescript/no-namespace`.
+  AdonisJS IoC test rules (`boringnode/no-ioc-instanceof-only-test` on test files and
+  `boringnode/no-manual-inject-instantiation` on booted suites: `tests/bootstrap.*`, `tests/functional/**`,
+  and `tests/browser/**`).
+- `react: true` enables the `react`, `jsx-a11y`, and `react-perf` plugins, restores OXLint's React and
+  `jsx-a11y` correctness rules, and disables `react/react-in-jsx-scope` and `react/no-unescaped-entities`.
+- `vue: true` adds the `vue` plugin, enables OXLint's Vue correctness rules, and disables
+  `typescript/no-namespace`.
 
 The preset builds on [`@cloudflare/oxlint-config`](https://github.com/cloudflare/oxlint-config) with
 type-aware linting enabled (`typeAware: true`, `typeCheck: false`, which requires `tsrs` for OXLint
 consumers), disables rules that conflict with standard Node.js/TypeScript ergonomics
-(`@nkzw/no-instanceof`, `import-x/no-namespace`), and adds:
+(`@nkzw/no-instanceof`, `import-x/no-namespace`), restores native OXLint `correctness` rules dropped by
+`@nkzw/oxlint-config` (`no-caller`, `no-iterator`, `no-unassigned-vars`, `oxc/*`, `promise/*`,
+`typescript/*`, and `unicorn/*`), and adds:
 
 - Readability rules: `complexity`, `import/newline-after-import`, `max-depth`, `no-else-return`,
   `no-nested-ternary`
@@ -53,13 +57,13 @@ consumers), disables rules that conflict with standard Node.js/TypeScript ergono
     dependencies remain allowed
   - `boringnode/statement-padding`: autofixes missing blank lines before control flow (`if`, `return`,
     `throw`, `switch`, `for`) and after `if` statements, while keeping comments attached to their statement
-- Test-suite rules (enabled automatically on test files):
+- Test-suite rules (enabled automatically on `**/*.{test,spec,integration,e2e}.*`, `**/__tests__/**`, and `**/tests/**`):
   - `boringnode/no-group-absence`: rejects `assert.notIncludeMembers` and its variants
   - `boringnode/no-vacuous-assertions`: rejects unguarded `try/catch` assertions, unguarded `.every()`,
     self-comparisons, literal boolean assertions, and unawaited `assert.rejects` / `assert.doesNotReject`
   - `boringnode/no-ioc-instanceof-only-test` (`adonis: true`): rejects tests that only resolve a service
     from `app.container.make(...)` and check `assert.instanceOf`
-  - `boringnode/no-manual-inject-instantiation` (`adonis: true`, booted test suites): requires resolving
+  - `boringnode/no-manual-inject-instantiation` (`adonis: true`, booted AdonisJS test suites): requires resolving
     `@inject()` / `containerInjections` classes through the container instead of `new`
 
 OXLint options, rules, overrides, and `ignorePatterns` are merged with the preset defaults:
