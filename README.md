@@ -5,7 +5,7 @@ Shared OXLint and OXFmt configurations.
 ## Installation
 
 ```sh
-yarn add --dev @boringnode/tooling oxlint oxfmt
+yarn add --dev @boringnode/tooling oxlint oxfmt tsrs
 ```
 
 ## OXLint
@@ -17,47 +17,42 @@ import { boringnodePreset } from '@boringnode/tooling/oxlint';
 export default boringnodePreset();
 ```
 
-React and Vue rules are opt-in:
+Framework and runtime options are opt-in:
 
 ```ts
-export default boringnodePreset({ react: true });
+export default boringnodePreset({
+	adonis: true,
+	react: true,
+	vue: false,
+});
 ```
 
-The preset enables these general rules by default:
+- `adonis: true` disables `typescript/consistent-type-imports` and `import/consistent-type-specifier-style`
+  (to preserve runtime references needed by `emitDecoratorMetadata` and `@inject()`).
+- `react: true` enables the `react`, `jsx-a11y`, and `react-perf` plugins and disables
+  `react/react-in-jsx-scope` and `react/no-unescaped-entities`.
+- `vue: true` adds the `vue` plugin and disables `typescript/no-namespace`.
 
-- `complexity`
-- `curly`
-- `eqeqeq`
-- `max-depth`
-- `no-else-return`
-- `no-nested-ternary`
-- `oxc/no-accumulating-spread`, the native companion of `anti-slop/no-reduce-accumulator-copy`
-- `prefer-const`
-- `typescript/consistent-type-definitions`
-- `typescript/no-explicit-any`
-- `typescript/no-non-null-assertion`
+The preset builds on [`@cloudflare/oxlint-config`](https://github.com/cloudflare/oxlint-config) with
+type-aware linting enabled (`typeAware: true`, `typeCheck: false`, which requires `tsrs` for OXLint
+consumers), disables rules that conflict with standard Node.js/TypeScript ergonomics
+(`@nkzw/no-instanceof`, `import-x/no-namespace`), and adds:
 
-It also enables the BoringNode-specific rules:
+- Readability rules: `complexity`, `import/newline-after-import`, `max-depth`, `no-else-return`,
+  `no-nested-ternary`
+- BoringNode rules:
+  - `boringnode/max-logical-operands` (warning): name an inline `&&`/`||` chain of more than three operands
+  - `boringnode/max-params`: at most four parameters, except the constructor of an `@inject()` class
+  - `boringnode/no-await-in-call-arguments`: store `await` results before passing them to a call
+  - `boringnode/no-await-in-call-targets`: rejects `(await x).method()`
+  - `boringnode/no-await-in-conditions`: store `await` results before testing them
+  - `boringnode/no-constructor-defaults`: inject a dependency instead of building it in a constructor default
+  - `boringnode/no-typescript-private`: use `#private` members; private constructors and readonly constructor
+    dependencies remain allowed
+  - `boringnode/statement-padding`: autofixes missing blank lines before control flow (`if`, `return`,
+    `throw`, `switch`, `for`) and after `if` statements, while keeping comments attached to their statement
 
-- `boringnode/blank-line-after-imports`
-- `boringnode/max-logical-operands` (warning): name an inline `&&`/`||` chain of more than three operands
-- `boringnode/max-params`: at most four parameters, except the constructor of an `@inject()` class
-- `boringnode/no-await-in-call-arguments`: store `await` results before passing them to a call
-- `boringnode/no-await-in-call-targets`: rejects `(await x).method()`
-- `boringnode/no-await-in-conditions`: store `await` results before testing them
-- `boringnode/no-constructor-defaults`: inject a dependency instead of building it in a constructor default
-- `boringnode/no-typescript-private`: use `#private` members; private constructors and readonly constructor
-  dependencies remain allowed
-
-Finally, it enables all 18 generic rules from
-[`dmmulroy/anti-slop`](https://github.com/dmmulroy/anti-slop). They reject low-evidence type assertions,
-unsafe dictionary and `unknown` types, module mocking, reflection, runtime `typeof` narrowing, eager
-`filter().map()` passes, accumulator copies in reducers, and similar patterns. `require-readable-spacing`
-autofixes missing blank lines before control flow and `return`, after blocks, and around multiline
-declarations, while keeping comments attached to their statement. The vendored source tracks upstream commit
-`13909c9e07590f5a85d93c62712259fe14a883f7`; the optional Effect rules are not included.
-
-OXLint options and rules can be overridden in the same object:
+OXLint options, rules, overrides, and `ignorePatterns` are merged with the preset defaults:
 
 ```ts
 export default boringnodePreset({

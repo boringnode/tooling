@@ -1,35 +1,39 @@
+import cloudflare from '@cloudflare/oxlint-config';
 import { defineConfig } from 'oxlint';
 import { IGNORE_PATTERNS } from './shared.ts';
 import type { OxlintConfig } from 'oxlint';
 
 type BoringnodeOxlintOptions = OxlintConfig & {
+	adonis?: boolean;
 	react?: boolean;
 	vue?: boolean;
 };
 
-export function boringnodePreset(options: BoringnodeOxlintOptions = {}): OxlintConfig {
-	const { react, vue, ...config } = options;
+const REACT_PLUGINS = new Set(['react', 'jsx-a11y']);
 
-	const rules: NonNullable<OxlintConfig['rules']> = {
-		'anti-slop/no-array-filter-map': 'error',
-		'anti-slop/no-chained-type-assertions': 'error',
-		'anti-slop/no-conditional-empty-object-spread': 'error',
-		'anti-slop/no-known-value-widening': 'error',
-		'anti-slop/no-module-mocking': 'error',
-		'anti-slop/no-object-parameters': 'error',
-		'anti-slop/no-reduce-accumulator-copy': 'error',
-		'anti-slop/no-reflect-apply': 'error',
-		'anti-slop/no-reflect-get': 'error',
-		'anti-slop/no-runtime-typeof': 'error',
-		'anti-slop/no-shape-in-symbol-names': 'error',
-		'anti-slop/no-unknown-parameters': 'error',
-		'anti-slop/no-unknown-returns': 'error',
-		'anti-slop/no-unknown-type-aliases': 'error',
-		'anti-slop/no-unsafe-dictionary-type': 'error',
-		'anti-slop/no-widen-then-assert': 'error',
-		'anti-slop/require-readable-spacing': 'error',
-		'anti-slop/require-safety-comment-for-type-assertion': 'error',
-		'boringnode/blank-line-after-imports': 'error',
+function isReactRule(ruleName: string): boolean {
+	return (
+		ruleName.startsWith('react/') ||
+		ruleName.startsWith('jsx-a11y/') ||
+		ruleName === '@nkzw/require-use-effect-arguments'
+	);
+}
+
+function buildBaseRules(includeReact: boolean): NonNullable<OxlintConfig['rules']> {
+	const inheritedRules: NonNullable<OxlintConfig['rules']> = {};
+
+	for (const [name, value] of Object.entries(cloudflare.rules ?? {})) {
+		if (includeReact || !isReactRule(name)) {
+			inheritedRules[name] = value;
+		}
+	}
+
+	return {
+		...inheritedRules,
+		// Standard in Node.js and TypeScript (Error subclasses, Date, URL, Buffer).
+		'@nkzw/no-instanceof': 'off',
+		// Required by idiomatic namespace APIs such as AdonisJS Bouncer abilities and fast-check.
+		'import-x/no-namespace': 'off',
 		'boringnode/max-logical-operands': 'warn',
 		'boringnode/max-params': 'error',
 		'boringnode/no-await-in-call-arguments': 'error',
@@ -37,48 +41,68 @@ export function boringnodePreset(options: BoringnodeOxlintOptions = {}): OxlintC
 		'boringnode/no-await-in-conditions': 'error',
 		'boringnode/no-constructor-defaults': 'error',
 		'boringnode/no-typescript-private': 'error',
+		'boringnode/statement-padding': 'error',
 		'complexity': 'error',
-		'curly': ['error', 'all'],
-		'eqeqeq': ['error', 'always'],
+		'import/newline-after-import': 'error',
 		'max-depth': ['error', 3],
-		'oxc/no-accumulating-spread': 'error',
 		'no-else-return': 'error',
 		'no-nested-ternary': 'error',
-		'prefer-const': 'error',
-		'typescript/consistent-type-definitions': ['error', 'interface'],
-		'typescript/no-explicit-any': 'error',
-		'typescript/no-non-null-assertion': 'error',
 	};
+}
 
-	if (react) {
+export function boringnodePreset(options: BoringnodeOxlintOptions = {}): OxlintConfig {
+	const { adonis, react, vue, ...config } = options;
+	const includeReact = Boolean(react);
+
+	const rules = buildBaseRules(includeReact);
+	const overrides: NonNullable<OxlintConfig['overrides']> = [...(cloudflare.overrides ?? [])];
+	const plugins = (cloudflare.plugins ?? []).filter((plugin) => includeReact || !REACT_PLUGINS.has(plugin));
+
+	if (adonis) {
+		// AdonisJS relies on `emitDecoratorMetadata` for `@inject()`; converting injected class
+		// imports into `import type` strips the runtime reference needed by the IoC container.
+		rules['import/consistent-type-specifier-style'] = 'off';
+		rules['typescript/consistent-type-imports'] = 'off';
+	}
+
+	if (includeReact) {
+		rules['react/no-unescaped-entities'] = 'off';
 		rules['react/react-in-jsx-scope'] = 'off';
+		plugins.push('react', 'jsx-a11y', 'react-perf');
 	}
 
 	if (vue) {
 		rules['typescript/no-namespace'] = 'off';
+		plugins.push('vue');
+	}
+
+	if (config.overrides) {
+		overrides.push(...config.overrides);
+	}
+
+	if (config.plugins) {
+		plugins.push(...config.plugins);
 	}
 
 	return defineConfig({
+		...cloudflare,
 		...config,
-		ignorePatterns: config.ignorePatterns ?? IGNORE_PATTERNS,
+		options: {
+			...cloudflare.options,
+			typeCheck: false,
+			...config.options,
+		},
+		ignorePatterns: Array.from(new Set([...IGNORE_PATTERNS, ...(config.ignorePatterns ?? [])])),
 		jsPlugins: [
+			...(cloudflare.jsPlugins ?? []),
 			{
 				name: 'boringnode',
 				specifier: '@boringnode/tooling/oxlint/plugin',
 			},
-			{
-				name: 'anti-slop',
-				specifier: '@boringnode/tooling/oxlint/anti-slop',
-			},
 			...(config.jsPlugins ?? []),
 		],
-		plugins: [
-			'typescript',
-			'oxc',
-			...(react ? (['react', 'jsx-a11y', 'react-perf'] as const) : []),
-			...(vue ? (['vue'] as const) : []),
-			...(config.plugins ?? []),
-		],
+		plugins: Array.from(new Set(plugins)),
+		overrides,
 		rules: { ...rules, ...config.rules },
 	});
 }

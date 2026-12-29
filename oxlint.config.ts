@@ -5,11 +5,11 @@ const preset = boringnodePreset();
 
 const config: OxlintConfig = {
 	...preset,
-	ignorePatterns: [...(preset.ignorePatterns ?? []), 'src/anti_slop/**'],
-	jsPlugins: [
-		{ name: 'boringnode', specifier: './src/oxlint_plugin.ts' },
-		{ name: 'anti-slop', specifier: './src/anti_slop/index.ts' },
-	],
+	jsPlugins: (preset.jsPlugins ?? []).map((plugin) =>
+		typeof plugin === 'object' && plugin.name === 'boringnode'
+			? { name: 'boringnode', specifier: './src/oxlint_plugin.ts' }
+			: plugin,
+	),
 };
 
 export default config;

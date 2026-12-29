@@ -19,8 +19,7 @@
 	},
 	"type": "module",
 	"files": [
-		"build",
-		"THIRD_PARTY_LICENSES.md"
+		"build"
 	],
 	"exports": {
 		"./oxfmt": {
@@ -34,10 +33,6 @@
 		"./oxlint/plugin": {
 			"types": "./build/oxlint_plugin.d.ts",
 			"import": "./build/oxlint_plugin.js"
-		},
-		"./oxlint/anti-slop": {
-			"types": "./build/anti_slop.d.ts",
-			"import": "./build/anti_slop.js"
 		}
 	},
 	"scripts": {
@@ -57,24 +52,31 @@
 		"@release-it/conventional-changelog": "^12.0.2",
 		"@types/node": "^26.0.0",
 		"del-cli": "^8.0.1",
-		"oxfmt": "^0.77.0",
-		"oxlint": "^1.92.0",
+		"eslint": "^10.17.0",
+		"oxfmt": "^0.84.0",
+		"oxlint": "^1.99.0",
 		"release-it": "^21.1.2",
+		"tsrs": "^7.1.0",
 		"tsup": "^9.0.0",
 		"typescript": "^6.0.3"
 	},
 	"dependencies": {
-		"@oxlint/plugins": "^1.92.0"
+		"@cloudflare/oxlint-config": "^0.4.0",
+		"@oxlint/plugins": "^1.99.0"
 	},
 	"peerDependencies": {
 		"oxfmt": ">=0.66.0",
-		"oxlint": "^1.78.0"
+		"oxlint": "^1.94.0",
+		"tsrs": "^7.1.0"
 	},
 	"peerDependenciesMeta": {
 		"oxfmt": {
 			"optional": true
 		},
 		"oxlint": {
+			"optional": true
+		},
+		"tsrs": {
 			"optional": true
 		}
 	},
