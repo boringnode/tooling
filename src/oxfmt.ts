@@ -3,11 +3,14 @@ import { IGNORE_PATTERNS } from './shared.ts';
 
 type OxfmtOptions = Partial<Parameters<typeof defineConfig>[0]>;
 
+const DEFAULT_IGNORE_PATTERNS = [...IGNORE_PATTERNS, '**/package.json'];
+
 export function boringnodePreset(options: OxfmtOptions = {}): ReturnType<typeof defineConfig> {
+	const { ignorePatterns, ...config } = options;
+
 	return defineConfig({
 		arrowParens: 'always',
 		bracketSpacing: true,
-		ignorePatterns: [...IGNORE_PATTERNS, '**/package.json'],
 		printWidth: 120,
 		quoteProps: 'consistent',
 		semi: true,
@@ -23,6 +26,7 @@ export function boringnodePreset(options: OxfmtOptions = {}): ReturnType<typeof 
 		},
 		trailingComma: 'all',
 		useTabs: true,
-		...options,
+		...config,
+		ignorePatterns: Array.from(new Set([...DEFAULT_IGNORE_PATTERNS, ...(ignorePatterns ?? [])])),
 	});
 }

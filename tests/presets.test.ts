@@ -5,12 +5,19 @@ import { boringnodePreset as oxfmtPreset } from '../src/oxfmt.ts';
 import { boringnodePreset as oxlintPreset } from '../src/oxlint.ts';
 import oxlintPlugin from '../src/oxlint_plugin.ts';
 
-test('creates the OXFmt preset and applies overrides', () => {
-	const config = oxfmtPreset({ printWidth: 100 });
+test('creates the OXFmt preset, applies overrides, and merges ignorePatterns', () => {
+	const config = oxfmtPreset({
+		printWidth: 100,
+		ignorePatterns: ['apps/web/types/db.ts', '**/package.json'],
+	});
 
 	assert.equal(config.printWidth, 100);
 	assert.equal(config.useTabs, true);
 	assert.deepEqual(config.sortTailwindcss, { functions: ['tv'] });
+	assert.ok(config.ignorePatterns?.includes('**/package.json'));
+	assert.ok(config.ignorePatterns?.includes('**/.adonisjs/**'));
+	assert.ok(config.ignorePatterns?.includes('apps/web/types/db.ts'));
+	assert.equal(config.ignorePatterns?.filter((pattern) => pattern === '**/package.json').length, 1);
 });
 
 test('enables framework-specific OXLint presets on demand', () => {

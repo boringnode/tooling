@@ -75,10 +75,13 @@ import { boringnodePreset } from '@boringnode/tooling/oxfmt';
 export default boringnodePreset();
 ```
 
-Every OXFmt option can be overridden:
+Every OXFmt option can be overridden, and `ignorePatterns` is merged with the preset defaults:
 
 ```ts
-export default boringnodePreset({ printWidth: 100, useTabs: false });
+export default boringnodePreset({
+	printWidth: 100,
+	ignorePatterns: ['apps/web/types/db.ts'],
+});
 ```
 
 ## Scripts
