@@ -1,12 +1,15 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { after, test } from 'node:test';
 import { boringnodePreset as oxfmtPreset } from '../src/oxfmt.ts';
 import { boringnodePreset as oxlintPreset } from '../src/oxlint.ts';
 import oxlintPlugin from '../src/oxlint_plugin.ts';
+
+const require = createRequire(import.meta.url);
 
 function isFrameworkRule(ruleName: string): boolean {
 	if (ruleName === '@nkzw/require-use-effect-arguments') {
@@ -238,7 +241,7 @@ await test('runs restored correctness and test rules through oxlint', () => {
 	mkdirSync(path.join(root, 'tests/helpers'), { recursive: true });
 
 	const presetModuleUrl = new URL('../src/oxlint.ts', import.meta.url).href;
-	const pluginPath = path.resolve(import.meta.dirname, '../src/oxlint_plugin.ts');
+	const pluginModuleUrl = new URL('../src/oxlint_plugin.ts', import.meta.url).href;
 
 	writeFileSync(
 		path.join(root, 'tsconfig.json'),
@@ -264,7 +267,7 @@ export default {
 	...preset,
 	jsPlugins: (preset.jsPlugins ?? []).map((plugin) =>
 		typeof plugin === 'object' && plugin.name === 'boringnode'
-			? { name: 'boringnode', specifier: ${JSON.stringify(pluginPath)} }
+			? { name: 'boringnode', specifier: ${JSON.stringify(pluginModuleUrl)} }
 			: plugin,
 	),
 };
@@ -323,17 +326,24 @@ export default {
 `,
 	);
 
-	const oxlintBin = path.resolve(import.meta.dirname, '../node_modules/.bin/oxlint');
-	const binDir = path.dirname(oxlintBin);
-	const result = spawnSync(oxlintBin, ['--format', 'json', '-c', path.join(root, 'oxlint.config.mjs'), root], {
-		cwd: root,
-		encoding: 'utf8',
-		env: {
-			...process.env,
-			PATH: [binDir, process.env.PATH].filter(Boolean).join(path.delimiter),
+	const repoRoot = path.resolve(import.meta.dirname, '..');
+	const oxlintCli = path.resolve(path.dirname(require.resolve('oxlint/package.json')), 'bin/oxlint');
+	const binDir = path.join(repoRoot, 'node_modules', '.bin');
+	const pathKey = Object.keys(process.env).find((key) => key.toLowerCase() === 'path') ?? 'PATH';
+	const result = spawnSync(
+		process.execPath,
+		[oxlintCli, '--format', 'json', '-c', path.join(root, 'oxlint.config.mjs'), root],
+		{
+			cwd: repoRoot,
+			encoding: 'utf8',
+			env: {
+				...process.env,
+				[pathKey]: [binDir, process.env[pathKey]].filter(Boolean).join(path.delimiter),
+			},
 		},
-	});
+	);
 
+	assert.equal(result.error, undefined, `Failed to spawn OXLint: ${String(result.error)}`);
 	assert.equal(result.stderr, '', `Unexpected OXLint stderr: ${result.stderr}`);
 
 	const codes = readDiagnosticCodes(result.stdout);
